@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>هوش مصنوعی آنلاین</title>
+    <style>
+        body { font-family: Tahoma; direction: rtl; background: #f0f0f0; padding: 2em; }
+        #chatbox { background: white; padding: 1em; border-radius: 10px; max-width: 700px; margin: auto; box-shadow: 0 0 10px rgba(0,0,0,0.1); }
+        .message { margin: 10px 0; }
+        .user { color: blue; text-align: right; }
+        .bot { color: green; text-align: left; }
+    </style>
+</head>
+<body>
+    <div id="chatbox">
+        <div id="messages"></div>
+        <input type="text" id="userInput" placeholder="سوالی بپرس..." />
+        <button onclick="sendMessage()">ارسال</button>
+    </div>
+    <script>
+        function sendMessage() {
+            const input = document.getElementById("userInput");
+            const text = input.value;
+            if (!text) return;
+            const box = document.getElementById("messages");
+            box.innerHTML += `<div class='message user'>🧑‍💻 ${text}</div>`;
+            fetch("/chat", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ message: text })
+            })
+            .then(r => r.json())
+            .then(d => {
+                box.innerHTML += `<div class='message bot'>🤖 ${d.response}</div>`;
+                input.value = "";
+                box.scrollTop = box.scrollHeight;
+            });
+        }
+    </script>
+</body>
+</html>
